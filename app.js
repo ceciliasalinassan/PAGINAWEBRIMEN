@@ -207,3 +207,64 @@ function showStorageOriginalNotice(){
   panel.prepend(div);
 }
 document.addEventListener('DOMContentLoaded',()=>setTimeout(showStorageOriginalNotice,800));
+
+
+/* =========================================================
+   FIX ACCESO OCULTO ADMIN
+   Funciona con:
+   - Ctrl + Alt + A
+   - Ctrl + Shift + A
+   - escribir "admin" en la página
+   - triple clic en el logo del menú
+========================================================= */
+(function(){
+  if(window.__rmAdminAccessFix) return;
+  window.__rmAdminAccessFix = true;
+
+  function goAdmin(){
+    const base = location.origin;
+    location.href = base + '/admin.html';
+  }
+
+  let typed = '';
+  document.addEventListener('keydown', function(e){
+    const key = (e.key || '').toLowerCase();
+
+    // Evitar activar mientras se escribe en formularios
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    const typing = ['input','textarea','select'].includes(tag);
+
+    if(!typing && key.length === 1){
+      typed = (typed + key).slice(-10);
+      if(typed.includes('admin')){
+        e.preventDefault();
+        goAdmin();
+        return;
+      }
+    }
+
+    if(key === 'a' && ((e.ctrlKey && e.altKey) || (e.ctrlKey && e.shiftKey))){
+      e.preventDefault();
+      e.stopPropagation();
+      goAdmin();
+    }
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const logo = document.querySelector('.menu-logo,.side-logo,.brand-logo,.logo');
+    if(!logo) return;
+    let clicks = 0;
+    let timer = null;
+    logo.style.cursor = 'pointer';
+    logo.title = 'Acceso administrador';
+    logo.addEventListener('click', function(){
+      clicks++;
+      clearTimeout(timer);
+      timer = setTimeout(()=>clicks=0, 900);
+      if(clicks >= 3){
+        clicks = 0;
+        goAdmin();
+      }
+    });
+  });
+})();
